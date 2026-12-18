@@ -25,7 +25,39 @@ import java.util.regex.Pattern;
 
 /** Минимальный клиент неофициального API Яндекс Музыки. */
 public final class YandexMusicApi {
-    public record Track(String id, String title, String artists, long durationMs, String coverUrl) {}
+    public record Track(String id, String title, String artists, long durationMs, String coverUrl,List<Artist> credits) {}
+    public record Artist(String id,String name,String image){}
+    public record Album(String id,String title,String year,String image){}
+    public record Page(List<Track> tracks,List<Album> albums,boolean more){}
+    Page catalogue(Artist artist,Album album,boolean releases,int page)throws Exception{
+        String path=album!=null?"/albums/"+album.id()+"/with-tracks":
+            "/artists/"+artist.id()+(releases?"/direct-albums":"/tracks")+"?page="+page+"&page-size=40";
+        var root=JsonParser.parseString(get(BASE+path)).getAsJsonObject().getAsJsonObject("result");
+        return parsePage(root,album!=null,releases,page);
+    }
+    static Page parsePage(JsonObject root,boolean detail,boolean releases,int page){
+        List<Track> tracks=new ArrayList<>();
+        List<Album> albums=new ArrayList<>();
+        JsonArray entries=new JsonArray();
+        if(detail){
+            for(var disc:root.getAsJsonArray("volumes"))entries.addAll(disc.getAsJsonArray());
+        }else entries=root.getAsJsonArray(releases?"albums":"tracks");
+        for(var entry:entries){
+            if(!entry.isJsonObject())continue;
+            var obj=entry.getAsJsonObject();
+            if(releases&&!detail){
+                String id=str(obj,"id","");
+                if(id.matches("[0-9]+"))albums.add(new Album(id,str(obj,"title","Альбом"),str(obj,"year",""),coverOf(obj)));
+            }else{
+                Track t=parseTrack(obj);
+                if(t!=null)tracks.add(t);
+            }
+        }
+        var pager=root.getAsJsonObject("pager");
+        boolean more=!detail && entries.size()>0 && (pager==null || !pager.has("total") ? entries.size()>=40 :
+            (long)(page+1)*(pager.has("perPage")?pager.get("perPage").getAsInt():40)<pager.get("total").getAsLong());
+        return new Page(tracks,albums,more);
+    }
 
     public record PlaylistInfo(long ownerUid, long kind, String title, int trackCount, String coverUrl) {}
 
@@ -275,6 +307,7 @@ public final class YandexMusicApi {
         }
         String id = o.get("id").getAsString();
         String title = str(o, "title", "?");
+        List<Artist> credits=new ArrayList<>();
         StringBuilder artists = new StringBuilder();
         if (o.has("artists") && o.get("artists").isJsonArray()) {
             for (JsonElement a : o.getAsJsonArray("artists")) {
@@ -286,10 +319,11 @@ public final class YandexMusicApi {
                     artists.append(", ");
                 }
                 artists.append(ao.get("name").getAsString());
+                credits.add(new Artist(str(ao,"id",""),str(ao,"name",""),playlistCover(ao)));
             }
         }
         long duration = o.has("durationMs") && !o.get("durationMs").isJsonNull() ? o.get("durationMs").getAsLong() : 0L;
-        return new Track(id, title, artists.isEmpty() ? "?" : artists.toString(), duration, coverOf(o));
+        return new Track(id, title, artists.isEmpty() ? "?" : artists.toString(), duration, coverOf(o),List.copyOf(credits));
     }
 
     private static String coverOf(JsonObject track) {

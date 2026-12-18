@@ -1,6 +1,6 @@
 # Yandex Music for Minecraft
 
-**[Скачать YMusic 0.8.0 / Download JAR](https://github.com/dapot22/ymusic-mod/raw/refs/heads/main/downloads/ymusic-0.8.0.jar)** · Fabric 26.3 · Java 25 · [Сборка / Build](BUILD.txt)
+**[Скачать YMusic 0.9.0 / Download JAR](https://github.com/dapot22/ymusic-mod/raw/refs/heads/main/downloads/ymusic-0.9.0.jar)** · Fabric 26.3 · Java 25 · [Сборка / Build](BUILD.txt)
 
 [English](#english) | [Русский](#русский)
 
@@ -14,13 +14,12 @@ A client-side mod for **Minecraft Java 26.3 (Fabric)** that adds a Yandex Music 
 
 ### Features
 
-- Player screen opened with a hotkey (**Y** by default, rebindable in the controls menu)
-- Track search with a paginated results list
-- Track covers in the list and in the player
-- Queue with "Previous" and "Next" buttons and automatic switching to the next track
-- Pause, stop, volume control, progress bar with elapsed time
-- Audio goes through OpenAL, the same sound engine the game itself uses
-- Client-side only: no need to install it on a server
+**New in 0.9.0** — Click an artist's name below a track or in the bottom player to browse tracks and albums. On collaborations, each artist has a separate link. Select an album to see its tracks, or load more results at the end of the list.
+
+- Search, My Wave, likes, playlists and 100 recently played tracks.
+- Three-band EQ, cover colors, playback controls and an in-game HUD.
+- Karaoke with LRCLIB lyrics and optional shared lyrics in Together mode. Lyrics requests send the title and artist to LRCLIB. Timing is estimated for plain lyrics.
+- Optional Plasmo Voice audio mixing. Off by default. Normal voice activation applies.
 
 ### Requirements
 
@@ -43,10 +42,10 @@ Yandex does not provide an official way to get a token. The community has descri
 
 ### Building from source
 
-You need JDK 25 and Gradle 9.5+:
+Use JDK 25. Place the Plasmo Voice client JAR at `libs/plasmovoice-fabric-26.3-2.2.0-beta.4.jar` before compiling.
 
 ```
-gradle build
+./gradlew build
 ```
 
 The finished mod appears in `build/libs/`. The file with `sources` in its name is not needed.
@@ -59,12 +58,6 @@ The finished mod appears in `build/libs/`. The file with `sources` in its name i
 - Using the token outside Yandex's own apps may violate the service's terms. The mod is intended for personal use only.
 - The mod does not download or store music, it only streams it.
 
-### Roadmap
-
-- Playlists and the "Liked tracks" section
-- Ducking Minecraft's vanilla music
-- Seeking by clicking the progress bar
-
 ---
 
 ## Русский
@@ -75,13 +68,12 @@ The finished mod appears in `build/libs/`. The file with `sources` in its name i
 
 ### Возможности
 
-- Окно плеера по горячей клавише (по умолчанию **Y**, меняется в настройках управления)
-- Поиск треков с постраничным списком результатов
-- Обложки треков в списке и в плеере
-- Очередь: кнопки «Назад» и «Дальше», автоматический переход к следующему треку
-- Пауза, стоп, регулировка громкости, полоса прогресса со временем
-- Звук идёт через OpenAL, то есть через тот же звуковой движок, что и сама игра
-- Только клиентская часть: на сервере мод не нужен
+**Новое в 0.9.0** — нажми на имя исполнителя под треком или в нижней панели плеера. В карточке можно переключаться между треками и альбомами, открыть альбом и загрузить следующую страницу. У совместных песен каждое имя открывает отдельную карточку.
+
+- Поиск, «Моя волна», лайки, плейлисты и история последних 100 прослушиваний.
+- Трёхполосный эквалайзер, цвета обложки и управление музыкой в игре.
+- Караоке и синхронизация через «Вместе». Для поиска текста мод отправляет название песни и исполнителя в LRCLIB. Без временных меток синхронизация приблизительная.
+- Передача музыки через Plasmo Voice по умолчанию выключена. Действуют обычные настройки активации микрофона.
 
 ### Требования
 
@@ -104,10 +96,10 @@ The finished mod appears in `build/libs/`. The file with `sources` in its name i
 
 ### Сборка из исходников
 
-Нужны JDK 25 и Gradle 9.5+:
+Для сборки нужны JDK 25 и клиентский JAR Plasmo Voice в `libs/plasmovoice-fabric-26.3-2.2.0-beta.4.jar`.
 
 ```
-gradle build
+./gradlew build
 ```
 
 Готовый мод появится в `build/libs/`. Файл со словом `sources` в названии не нужен.
@@ -120,8 +112,3 @@ gradle build
 - Использование токена вне приложений Яндекса может нарушать условия сервиса. Мод задуман только для личного использования.
 - Мод не скачивает и не сохраняет музыку, а только воспроизводит её потоком.
 
-### Планы
-
-- Плейлисты и раздел «Мне нравится»
-- Приглушение ванильной музыки Minecraft
-- Перемотка по клику на полосу прогресса

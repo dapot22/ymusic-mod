@@ -72,7 +72,7 @@ public class PlayerScreen extends Screen {
     private int seenTogetherVersion;
     private String tokenNote = "";
     private String status = "";
-    private int lastMouseX;
+    private int lastMouseX,lastMouseY;
 
     private int mainX;
     private int mainW;
@@ -158,6 +158,30 @@ public class PlayerScreen extends Screen {
         initPlayerBar();
     }
 
+    private boolean artistLink(GuiGraphicsExtractor g,Track t,int x,int y,int room,int mx,int my){
+        String visible=Ui.fit(font,t.artists(),room);
+        if(g!=null)g.text(font,visible,x,y,COL_MUTED,false);
+        if(my<y-2||my>=y+11||mx<x||mx>=x+font.width(visible))return false;
+        int left=x;
+        var credits=t.credits();
+        int count=credits==null||credits.isEmpty()?1:credits.size();
+        for(int i=0;i<count;i++){
+            var artist=credits==null||credits.isEmpty()?null:credits.get(i);
+            String name=artist==null?t.artists():artist.name();
+            int right=Math.min(x+font.width(visible),left+font.width(name));
+            if(mx>=left&&mx<right){
+                if(g!=null)g.fill(left,y+9,right,y+10,COL_ACCENT);
+                else{
+                    if(searchBox!=null)searchDraft=searchBox.getValue();
+                    Minecraft.getInstance().gui.setScreen(new ArtistScreen(this,t,artist));
+                }
+                return true;
+            }
+            left=right+font.width(", ");
+        }
+        return false;
+    }
+
     private void initList() {
         List<Track> trackList = currentTracks();
         for (int i = 0; i < rows; i++) {
@@ -170,7 +194,11 @@ public class PlayerScreen extends Screen {
                 PlaylistInfo p = playlists.get(idx);
                 addRenderableWidget(FlatButton.hit(mainX, y, mainW, ROW_H - 2, () -> openPlaylist(p)));
             } else {
-                addRenderableWidget(FlatButton.hit(mainX, y, mainW, ROW_H - 2, () -> PlayQueue.start(trackList, idx)));
+                addRenderableWidget(FlatButton.hit(mainX, y, mainW, ROW_H - 2, () -> {
+                    Track t=trackList.get(idx);
+                    if(lastMouseY>=y+16 && lastMouseY<y+29 && artistLink(null,t,mainX+40,y+18,mainW-110,lastMouseX,lastMouseY))return;
+                    PlayQueue.start(trackList,idx);
+                }));
             }
         }
     }
@@ -306,6 +334,13 @@ public class PlayerScreen extends Screen {
 
         // кнопки управления (невидимые, иконки рисуются поверх)
         ctrlX = cx - 76;
+        int left=MARGIN+(width>=450?64:8);
+        int room=Math.max(10,ctrlX-4-left);
+        addRenderableWidget(FlatButton.hit(left,playerTop+26,room,13,()->{
+            Track t=AudioPlayer.nowTrack();
+            if(t==null)t=PlayQueue.current();
+            if(t!=null)artistLink(null,t,left,playerTop+28,room,lastMouseX,lastMouseY);
+        }));
         int cy = playerTop + 6;
         addRenderableWidget(FlatButton.hit(ctrlX, cy, 32, 32, PlayQueue::prev));
         addRenderableWidget(FlatButton.hit(ctrlX + 40, cy, 32, 32, AudioPlayer::togglePause));
@@ -327,7 +362,7 @@ public class PlayerScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        lastMouseX = mouseX;
+        lastMouseX = mouseX;lastMouseY=mouseY;
 
         if(view==View.HISTORY && recent!=Tone.history) rebuild();
         if (view == View.TOGETHER && seenTogetherVersion != ListenTogether.version()) {
@@ -518,7 +553,7 @@ public class PlayerScreen extends Screen {
                 }
                 Ui.drawCover(g, t.coverUrl(), mainX + 6, y + 4, 26, COL_PLACEHOLDER);
                 g.text(this.font, Ui.fit(this.font, t.title(), mainW - 110), mainX + 40, y + 6, isPlaying ? COL_ACCENT : COL_TEXT, false);
-                g.text(this.font, Ui.fit(this.font, t.artists(), mainW - 110), mainX + 40, y + 18, COL_MUTED, false);
+                artistLink(g,t,mainX+40,y+18,mainW-110,mouseX,mouseY);
                 String time = Ui.formatTime(t.durationMs());
                 g.text(this.font, time, mainX + mainW - 8 - this.font.width(time), y + 13, COL_MUTED, false);
             }
@@ -557,7 +592,7 @@ public class PlayerScreen extends Screen {
             g.text(this.font, Ui.fit(this.font,"Ничего не играет",infoW), infoX, playerTop + 14, COL_MUTED, false);
         } else {
             g.text(this.font, Ui.fit(this.font, now.title(), infoW), infoX, playerTop + 14, COL_TEXT, false);
-            g.text(this.font, Ui.fit(this.font, now.artists(), infoW), infoX, playerTop + 28, COL_MUTED, false);
+            artistLink(g,now,infoX,playerTop+28,infoW,mouseX,mouseY);
         }
 
         // кнопки в виде иконок
