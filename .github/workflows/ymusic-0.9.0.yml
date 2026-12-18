@@ -1,0 +1,47 @@
+name: Build YMusic 0.9.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ymusic-0.9.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Fetch and verify Plasmo Voice client API
+        run: |
+          mkdir -p libs
+          jar=libs/plasmovoice-fabric-26.3-2.2.0-beta.4.jar
+          url=$(curl -fsSL --retry 3 -A 'dapot22/ymusic-mod/0.9.0' 'https://api.modrinth.com/v2/version_file/1bb2345b0a788dc7c2e19d444de581889ab1fb9c?algorithm=sha1' | jq -er '.files[] | select(.hashes.sha1=="1bb2345b0a788dc7c2e19d444de581889ab1fb9c") | .url')
+          curl -fsSL --retry 3 "$url" -o "$jar"
+          echo "cb41cbad686ad61049861e55d23743082aefb76407aecc7ddafc7eb0f012e2e0  $jar" | sha256sum -c -
+      - run: bash gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ymusic-0.9.0
+          path: build/libs/ymusic-0.9.0.jar
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ymusic-0.9.0
+      - name: Publish Fabric JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.9.0 ymusic-0.9.0.jar --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'YMusic 0.9.0 — Fabric 26.3' --notes 'Карточки исполнителей, треки и альбомы. Для установки скачайте ymusic-0.9.0.jar и положите в папку mods. Нужны Java 25 и Fabric API. Plasmo Voice устанавливается по желанию.'
