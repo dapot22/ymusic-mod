@@ -1,0 +1,1 @@
+Для сборки нужен JDK 25. Укажи путь к клиентскому JAR Plasmo Voice командой gradlew.bat build "-PvoiceJar=C:\путь\plasmovoice-fabric-26.3-2.2.0-beta.4.jar". Сам Plasmo Voice устанавливается отдельно. Для игры без голосовой передачи достаточно YMusic и Fabric API.

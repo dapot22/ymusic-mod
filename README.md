@@ -1,5 +1,7 @@
 # Yandex Music for Minecraft
 
+**[Скачать YMusic 0.8.0 / Download JAR](https://github.com/dapot22/ymusic-mod/raw/refs/heads/main/downloads/ymusic-0.8.0.jar)** · Fabric 26.3 · Java 25 · [Сборка / Build](BUILD.txt)
+
 [English](#english) | [Русский](#русский)
 
 ---
@@ -29,7 +31,7 @@ A client-side mod for **Minecraft Java 26.3 (Fabric)** that adds a Yandex Music 
 
 ### Installation
 
-1. Download `ymusic-*.jar` (from Releases or from the build artifacts in the Actions tab).
+1. Download the JAR linked above.
 2. Put the file into your `mods` folder.
 3. Launch the game once and close it: the file `config/ymusic.json` will appear.
 4. Put your token into the `token` field of that file and launch the game again.
@@ -49,7 +51,7 @@ gradle build
 
 The finished mod appears in `build/libs/`. The file with `sources` in its name is not needed.
 
-The repository already contains a GitHub Actions setup: a build starts automatically on every change, and the finished jar can be downloaded from the run's artifacts.
+
 
 ### Good to know
 
@@ -90,7 +92,7 @@ The repository already contains a GitHub Actions setup: a build starts automatic
 
 ### Установка
 
-1. Скачай `ymusic-*.jar` (из раздела Releases или из артефактов сборки во вкладке Actions).
+1. Скачай JAR по ссылке в начале страницы.
 2. Положи файл в папку `mods`.
 3. Запусти игру один раз и закрой: появится файл `config/ymusic.json`.
 4. Впиши свой токен в поле `token` этого файла и запусти игру снова.
@@ -110,7 +112,7 @@ gradle build
 
 Готовый мод появится в `build/libs/`. Файл со словом `sources` в названии не нужен.
 
-Репозиторий уже содержит настройку GitHub Actions: при каждом изменении сборка запускается автоматически, а готовый jar можно скачать из артефактов запуска.
+
 
 ### Важно знать
 

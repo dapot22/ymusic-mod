@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "ymusic",
+  "version": "${version}",
+  "name": "Yandex Music",
+  "description": "Плеер Яндекс Музыки внутри Minecraft (личное использование).",
+  "authors": ["me"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.ymusic.YmusicMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
