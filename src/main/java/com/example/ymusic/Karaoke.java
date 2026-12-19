@@ -20,10 +20,11 @@ final class Karaoke {
     private static int previous=-2;
     private static long changed;
     private static String message="";
-    static void draw(GuiGraphicsExtractor g,Font font,int width,int height){
+    static void draw(GuiGraphicsExtractor g,Font font,int width,int height){draw(g,font,width,height,false);}
+    static void draw(GuiGraphicsExtractor g,Font font,int width,int height,boolean full){
         var c=YmusicMod.config;
         if(VoiceMusic.enabled)g.text(font,"PV • Музыка + микрофон",8,height-22,0xffffbf72,true);
-        if(!c.karaoke && !(c.followLyrics && ListenTogether.role()==ListenTogether.Role.GUEST && ListenTogether.sharedLyrics))return;
+        if(!full&&!c.karaoke && !(c.followLyrics && ListenTogether.role()==ListenTogether.Role.GUEST && ListenTogether.sharedLyrics))return;
         Track t=AudioPlayer.nowTrack();
         if(t==null)return;
         if(!t.equals(current)){
@@ -57,8 +58,18 @@ final class Karaoke {
         int color=CoverCache.accent();
         g.text(font,a,cx-font.width(a)/2,y+7,CoverCache.blend(0xffafb8c3,color,f),false);
         g.text(font,b,cx-font.width(b)/2,y+20,0xffbdc4cf,false);
-        if(timed && i>=0 && i+1<lines.size()){
-            long at=lines.get(i).time(),len=lines.get(i+1).time()-at;
+        if(timed && i>=0){
+            long at=lines.get(i).time(),len=(i+1<lines.size()?lines.get(i+1).time():t.durationMs())-at;
+            if(len>0){
+                int edge=(int)Math.clamp(font.width(a)*(ms-at)/len,0,font.width(a));
+                if(!lines.get(i).times().isEmpty())edge=font.width(a.substring(0,Math.min(a.length(),lines.get(i).reached(ms))));
+                int pos=cx-font.width(a)/2;
+                if(edge>0){
+                    g.enableScissor(pos,y+5,pos+edge,y+18);
+                    g.text(font,a,pos,y+7,0xffffffff,false);
+                    g.disableScissor();
+                }
+            }
             int progress=(int)Math.clamp((ms-at)*(2*half-10)/Math.max(1,len),0,2*half-10);
             if(progress>0)g.fill(cx-half+5,y+32,cx-half+5+progress,y+33,color);
         }

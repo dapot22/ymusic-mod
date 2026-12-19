@@ -1,12 +1,14 @@
 # Yandex Music for Minecraft
 
-**[Скачать YMusic 0.10.0 / Download JAR](https://github.com/dapot22/ymusic-mod/releases/download/v0.10.0/ymusic-0.10.0.jar)** · Fabric 26.3 · Java 25 · [Сборка / Build](BUILD.txt)
+**[Скачать YMusic 0.11.0 / Download JAR](https://github.com/dapot22/ymusic-mod/releases/download/v0.11.0/ymusic-0.11.0.jar)** · Fabric 26.3 · Java 25 · [Сборка / Build](BUILD.txt)
 
 [English](#english) | [Русский](#русский)
 
 ---
 
 ## English
+
+**0.11.0** — Press Y → Ещё for the queue, fullscreen player, HUD editor, listening rooms, local statistics and world music. [Guide in Russian](GUIDE.md). In-game testing is pending.
 
 A client-side mod for **Minecraft Java 26.3 (Fabric)** that adds a Yandex Music player right inside the game. Press a hotkey, search for a track, click it, and the music plays while you build, mine or fight.
 
@@ -66,6 +68,8 @@ The finished mod appears in `build/libs/`. The file with `sources` in its name i
 
 ## Русский
 
+**0.11.0** — Нажми Y → Ещё для доступа к очереди, полноэкранному плееру, редактору HUD, комнатам, статистике и музыке мира. [Инструкция](GUIDE.md). В игре версия пока не проверена.
+
 Клиентский мод для **Minecraft Java 26.3 (Fabric)**: плеер Яндекс Музыки прямо в игре. Нажимаешь горячую клавишу, ищешь трек, кликаешь, и музыка играет, пока ты строишь, копаешь или воюешь.
 
 > **Статус:** ранняя версия, проект в разработке. Мод не связан с Яндексом и не одобрен им.
@@ -119,4 +123,3 @@ The finished mod appears in `build/libs/`. The file with `sources` in its name i
 - Мод использует **неофициальный API** Яндекс Музыки. Он может перестать работать в любой момент, если Яндекс что-то изменит.
 - Использование токена вне приложений Яндекса может нарушать условия сервиса. Мод задуман только для личного использования.
 - Мод не скачивает и не сохраняет музыку, а только воспроизводит её потоком.
-

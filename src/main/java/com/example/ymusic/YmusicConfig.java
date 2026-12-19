@@ -17,7 +17,13 @@ public class YmusicConfig {
     public volatile int bass, middle, treble;
     public boolean karaoke=false, followLyrics=false;
     public boolean dynamic = true, animations = true;
-    public int mood=0;
+    public int mood=0,repeat,theme,hudSize=100,opacity=90,musicMix=36,micMix=100;
+    public boolean shuffle,fade,vinyl,world,combat,rain,ride,shareStatus,discord,radio,visual=true;
+    public String discordId="",seen="",dimension="";
+    public double homeX,homeY,homeZ,hudX=-1,hudY=-1;
+    public int radius=24;
+    public java.util.List<String> queries=new java.util.ArrayList<>();
+    public java.util.Map<String,YandexMusicApi.Track> discs=new java.util.HashMap<>();
     public volatile boolean autoUpdate=true;
     public float volume = 0.8f;
 

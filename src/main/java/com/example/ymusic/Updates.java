@@ -81,6 +81,7 @@ final class Updates {
             var json=JsonParser.parseString(new String(read("https://api.github.com/repos/"+REPO+"/releases/latest",1048576),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
             if(json.get("draft").getAsBoolean()||json.get("prerelease").getAsBoolean())return;
             String tag=json.get("tag_name").getAsString(),v=tag.replaceFirst("^v","");
+            if(v.equals(current))News.read(json);
             if(!newer(v,current)){status="Установлена версия "+current;return;}
             String name="ymusic-"+v+".jar";
             for(var el:json.getAsJsonArray("assets")){

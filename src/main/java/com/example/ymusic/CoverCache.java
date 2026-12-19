@@ -33,8 +33,11 @@ public final class CoverCache {
             .build();
 
     private CoverCache() {}
+    static final Map<String,int[]> blur=new ConcurrentHashMap<>();
     static final Map<String,Integer> colors=new ConcurrentHashMap<>();
     static int accent(){
+        int theme=YmusicMod.config.theme;
+        if(theme>0&&theme<6)return new int[]{0,0xffeeeeee,0xff87deff,0xffa4dc76,0xffff64d6,0xffffbca6}[theme];
         var t=AudioPlayer.nowTrack();
         if(t==null || !YmusicMod.config.dynamic || t.coverUrl()==null)return 0xffffdb4d;
         get(t.coverUrl());
@@ -83,6 +86,16 @@ public final class CoverCache {
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             g.drawImage(src, 0, 0, SIZE, SIZE, null);
             g.dispose();
+            int[] bg=new int[640];
+            for(int j=0;j<20;j++)for(int i=0;i<32;i++){
+                int r=0,v=0,b=0;
+                for(int dy=-20;dy<20;dy+=2)for(int dx=-20;dx<20;dx+=2){
+                    int rgb=dst.getRGB(Math.clamp(i*4+dx,0,127),Math.clamp(j*6+dy,0,127));
+                    r+=(rgb>>16)&255;v+=(rgb>>8)&255;b+=rgb&255;
+                }
+                bg[j*32+i]=0xff000000|((r/1350)<<16)|((v/1350)<<8)|(b/1350);
+            }
+            blur.put(url,bg);
             double red=0,green=0,blue=0,total=0;
             for(int y=0;y<SIZE;y+=2)for(int x=0;x<SIZE;x+=2){
                 var pixel=new java.awt.Color(dst.getRGB(x,y));

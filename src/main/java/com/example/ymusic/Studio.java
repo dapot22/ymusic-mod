@@ -22,7 +22,25 @@ final class Studio extends Screen {
     boolean pending,manual;
     Track song;
     List<Track> recent=List.of();
-    record Line(long time,String text){}
+    record Line(long time,String text,List<Long> times,List<Integer> offsets){
+        Line(long time,String text){this(time,text,List.of(),List.of());}
+        int reached(long ms){
+            int end=0;
+            for(int i=0;i<times.size();i++)if(ms>=times.get(i))end=i+1<times.size()?offsets.get(i+1):text.length();
+            return end;
+        }
+    }
+    static Line enhanced(long at,String raw){
+        var m=Pattern.compile("<(\\d+):(\\d+(?:\\.\\d+)?)>").matcher(raw);
+        List<Long> times=new ArrayList<>();List<Integer> offsets=new ArrayList<>();
+        StringBuilder text=new StringBuilder();int start=0;
+        while(m.find()){
+            text.append(raw,start,m.start());offsets.add(text.length());
+            times.add((long)(60000*Long.parseLong(m.group(1))+1000*Double.parseDouble(m.group(2))));
+            start=m.end();
+        }
+        return new Line(at,text.append(raw.substring(start)).toString(),times,offsets);
+    }
     List<Line> lines=List.of();
     Studio(PlayerScreen p){super(Component.literal("Моя волна"));parent=p;}
     public void onClose(){Minecraft.getInstance().gui.setScreen(parent);}
@@ -63,7 +81,7 @@ final class Studio extends Screen {
                 if(!VoiceMusic.ready){note="Plasmo Voice не подключён";return;}
                 if(Minecraft.getInstance().player==null){note="Сначала зайди в мир";return;}
                 VoiceMusic.enabled=!VoiceMusic.enabled;
-                note=VoiceMusic.enabled?"Музыка + микрофон • громкость музыки 36%":"Передача выключена";
+                note=VoiceMusic.enabled?"Музыка + микрофон • уровни в меню «Ещё»":"Передача выключена";
                 rebuildWidgets();
             });
         }else if(page==2){
@@ -133,6 +151,10 @@ final class Studio extends Screen {
     }
     static String encode(String s){return URLEncoder.encode(s,StandardCharsets.UTF_8);}
     static List<Line> fetch(Track t)throws Exception{
+        if(t.id().matches("[0-9]+")){
+            var local=net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("ymusic-lyrics").resolve(t.id()+".lrc");
+            if(java.nio.file.Files.isRegularFile(local)&&java.nio.file.Files.size(local)<500000)return parse(java.nio.file.Files.readString(local));
+        }
         String url="https://lrclib.net/api/search?track_name="+encode(t.title())+"&artist_name="+encode(t.artists().split(",")[0]);
         var req=HttpRequest.newBuilder(URI.create(url)).timeout(java.time.Duration.ofSeconds(12))
             .header("User-Agent","YMusic-Fabric/0.7.0").build();
@@ -149,11 +171,14 @@ final class Studio extends Screen {
             double rank=diff+(sync?0:4);
             if(rank<score){score=rank;best=text.getAsString();}
         }
+        return parse(best);
+    }
+    static List<Line> parse(String best){
         var result=new ArrayList<Line>();
         var pattern=Pattern.compile("^\\[(\\d+):(\\d+(?:\\.\\d+)?)\\]\\s*(.*)");
         for(String row:best.lines().toList()){
             var m=pattern.matcher(row);
-            if(m.matches())result.add(new Line((long)(60000*Long.parseLong(m.group(1))+1000*Double.parseDouble(m.group(2))),m.group(3)));
+            if(m.matches())result.add(enhanced((long)(60000*Long.parseLong(m.group(1))+1000*Double.parseDouble(m.group(2))),m.group(3)));
             else result.add(new Line(-1,row));
         }
         return result;

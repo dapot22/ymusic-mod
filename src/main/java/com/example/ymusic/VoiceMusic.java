@@ -18,7 +18,7 @@ final class VoiceMusic {
         end=frame;
     }
     static synchronized void mix(short[] mic,int channels,float hz){
-        if(!enabled || session==null || session!=AudioPlayer.stream() || AudioPlayer.isPaused()
+        if(Features.streamer || !enabled || session==null || session!=AudioPlayer.stream() || AudioPlayer.isPaused()
                 || AudioPlayer.isMuted() || hz<=0 || channels<1){cursor=-1;return;}
         double now=(AudioPlayer.elapsedMs()-base)*rate/1000.;
         if(now<0 || now>=end || now<end-ring.length)return;
@@ -27,8 +27,8 @@ final class VoiceMusic {
         for(int i=0;i+channels<=mic.length && cursor<end;i+=channels,cursor+=step){
             long k=(long)cursor;
             double a=ring[(int)(k%ring.length)],b=ring[(int)(Math.min(end-1,k+1)%ring.length)];
-            int music=(int)((a+(b-a)*(cursor-k))*.36);
-            for(int j=0;j<channels;j++)mic[i+j]=(short)Math.clamp(mic[i+j]+music,-32768,32767);
+            int music=(int)((a+(b-a)*(cursor-k))*YmusicMod.config.musicMix/100.0);
+            for(int j=0;j<channels;j++)mic[i+j]=(short)Math.clamp(mic[i+j]*YmusicMod.config.micMix/100+music,-32768,32767);
         }
     }
 }

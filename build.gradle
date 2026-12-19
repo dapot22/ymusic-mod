@@ -39,3 +39,11 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
+
+sourceSets { feature { java.srcDir 'src/check/java'; compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath; runtimeClasspath += sourceSets.main.runtimeClasspath } }
+tasks.register('featureCheck', JavaExec) {
+    dependsOn featureClasses
+    classpath = sourceSets.feature.runtimeClasspath
+    mainClass = 'com.example.ymusic.FeatureCheck'
+}
+

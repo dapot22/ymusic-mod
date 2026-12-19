@@ -41,6 +41,30 @@ public final class ListenTogether {
     private static boolean dirty;
     private static String guestLoadingId = "";
 
+    static final java.util.Set<String> guests=new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    static final java.util.Set<String> votes=new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    static boolean showHost;
+    static String shared="";
+    static void vote(){
+        Track t=AudioPlayer.nowTrack();if(t==null)return;
+        if(role==Role.GUEST)send(partner,"VOT",t.id());
+        if(role==Role.HOST)countVote(myName(Minecraft.getInstance()));
+    }
+    static void countVote(String from){
+        votes.add(from);
+        Features.msg("За пропуск: "+votes.size()+" / "+((guests.size()+1)/2+1));
+        if(votes.size()>(guests.size()+1)/2){votes.clear();PlayQueue.next();}
+    }
+    static void suggest(Track t){
+        if(t==null)return;
+        if(role==Role.GUEST)send(partner,"ADD",t.id());else PlayQueue.add(t);
+        Features.msg(role==Role.GUEST?"Отправлено ведущему":"Добавлено в очередь");
+    }
+    static void share(String nick){
+        Track t=AudioPlayer.nowTrack();
+        if(t!=null&&NICK.matcher(nick).matches()&&Minecraft.getInstance().player!=null)
+            Minecraft.getInstance().player.connection.sendCommand("msg "+nick+" https://music.yandex.ru/track/"+t.id());
+    }
     private ListenTogether() {}
 
     public static void register() {
@@ -81,7 +105,8 @@ public final class ListenTogether {
             setNote("Приглашать можно только когда ты зашёл на сервер");
             return;
         }
-        if (role != Role.NONE) {
+        if(guests.contains(nick)){setNote("Игрок уже в комнате");return;}
+        if (role == Role.GUEST || guests.size()>=5 || !outgoingTo.isEmpty()) {
             setNote("Сначала выйди из текущей сессии");
             return;
         }
@@ -130,7 +155,9 @@ public final class ListenTogether {
 
     public static void leave() {
         String p = partner;
-        if (!p.isEmpty()) {
+        if(!outgoingTo.isEmpty())cancelInvite();
+        if(role==Role.HOST){for(String guest:guests)send(guest,"END");}
+        else if (!p.isEmpty()) {
             send(p, "END");
         }
         reset("Ты вышел из совместного прослушивания");
@@ -174,14 +201,29 @@ public final class ListenTogether {
             case "ACC" -> {
                 if (from.equalsIgnoreCase(outgoingTo)) {
                     partner = from;
-                    role = Role.HOST;
+                    role = Role.HOST;guests.add(from);
                     outgoingTo = "";
                     lastId = "";
                     dirty = true;
                     setNote(from + " принял приглашение, вы слушаете вместе");
                 }
             }
+            case "ADD","VOT" -> {
+                if(role!=Role.HOST||!guests.contains(from)||nums.length!=1||!TRACK_ID.matcher(nums[0]).matches())return;
+                if(type.equals("VOT")){
+                    Track t=AudioPlayer.nowTrack();
+                    if(t!=null&&t.id().equals(nums[0]))countVote(from);
+                }else if(shared.isEmpty()){
+                    shared=nums[0];Features.msg("Предложен трек • Ещё → Комната");
+                }
+            }
             case "END" -> {
+                if(role==Role.HOST&&guests.remove(from)){
+                    votes.remove(from);
+                    if(guests.isEmpty())reset("Комната закрыта");
+                    else {partner=guests.iterator().next();setNote(from+" вышел");}
+                    return;
+                }
                 if (from.equalsIgnoreCase(partner)) {
                     reset(from + " вышел из совместного прослушивания");
                 } else if (from.equalsIgnoreCase(outgoingTo)) {
@@ -195,6 +237,7 @@ public final class ListenTogether {
             case "SYN" -> {
                 if (role == Role.GUEST && from.equalsIgnoreCase(partner) && nums.length >= 3
                         && TRACK_ID.matcher(nums[0]).matches()) {
+                    showHost=nums.length>4&&"1".equals(nums[4]);
                     sharedLyrics=nums.length>3 && "1".equals(nums[3]);
                     applySync(nums[0], Long.parseLong(nums[1]), "1".equals(nums[2]));
                 }
@@ -281,7 +324,8 @@ public final class ListenTogether {
             dirty = true;
         }
         if ((dirty && nowMs - lastSentAt >= 1000L) || (playing && nowMs - lastSentAt >= 15000L)) {
-            send(partner, "SYN", t.id(), String.valueOf(Math.max(0L, el)), playing ? "1" : "0",YmusicMod.config.karaoke?"1":"0");
+            if(!t.id().equals(lastId))votes.clear();
+            for(String guest:guests)send(guest, "SYN", t.id(), String.valueOf(Math.max(0L, el)), playing ? "1" : "0",YmusicMod.config.karaoke?"1":"0",YmusicMod.config.shareStatus?"1":"0");
             lastLyrics=YmusicMod.config.karaoke;
             lastId = t.id();
             lastPlaying = playing;
@@ -320,6 +364,7 @@ public final class ListenTogether {
     }
 
     private static void reset(String message) {
+        guests.clear();votes.clear();shared="";showHost=false;
         role = Role.NONE;
         sharedLyrics=false;
         partner = "";

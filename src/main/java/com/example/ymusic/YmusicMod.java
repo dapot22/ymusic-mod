@@ -33,11 +33,13 @@ public class YmusicMod implements ClientModInitializer {
         if(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("plasmovoice")){
             try{VoiceAddon.load();}catch(LinkageError|RuntimeException ex){LOGGER.warn("Plasmo Voice недоступен",ex);}
         }
+        Features.init(category);
         HudOverlay.register();
         MiniControls.register();
         ListenTogether.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            Features.tick(client);
             if(client.player==null)VoiceMusic.enabled=false;
             while (openKey.consumeClick()) {
                 client.gui.setScreen(new PlayerScreen());

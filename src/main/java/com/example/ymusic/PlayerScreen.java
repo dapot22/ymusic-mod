@@ -156,6 +156,7 @@ public class PlayerScreen extends Screen {
         }
 
         initPlayerBar();
+        addRenderableWidget(FlatButton.text(MARGIN+5,playerTop+41,49,17,Style.NORMAL,"Ещё",()->Minecraft.getInstance().gui.setScreen(new Hub(this,0))));
     }
 
     private boolean artistLink(GuiGraphicsExtractor g,Track t,int x,int y,int room,int mx,int my){
@@ -196,6 +197,8 @@ public class PlayerScreen extends Screen {
             } else {
                 addRenderableWidget(FlatButton.hit(mainX, y, mainW, ROW_H - 2, () -> {
                     Track t=trackList.get(idx);
+                    if(lastMouseX>=mainX+mainW-20){ListenTogether.suggest(t);return;}
+                    if(lastMouseX>=mainX+mainW-40){Hub.like(t);return;}
                     if(lastMouseY>=y+16 && lastMouseY<y+29 && artistLink(null,t,mainX+40,y+18,mainW-110,lastMouseX,lastMouseY))return;
                     PlayQueue.start(trackList,idx);
                 }));
@@ -374,7 +377,7 @@ public class PlayerScreen extends Screen {
         long clock=System.nanoTime();
         if(target!=targetColor){fromColor=COL_ACCENT;targetColor=target;colorStart=clock;}
         COL_ACCENT=CoverCache.blend(fromColor,targetColor,YmusicMod.config.animations?Math.min(1,(clock-colorStart)/450000000.):1);
-        g.fill(0, 0, this.width, this.height, COL_BG);
+        g.fill(0, 0, this.width, this.height, YmusicMod.config.theme==1?0xff000000:YmusicMod.config.theme==2?0xa5101520:COL_BG);
         Ui.panel(g, MARGIN, mainTop, MARGIN + sideWidth, mainBottom, COL_SIDE);
         Ui.panel(g, MARGIN, playerTop, this.width - MARGIN, playerTop + PLAYER_H, CoverCache.blend(COL_PLAYER,COL_ACCENT,.085));
         
@@ -549,13 +552,15 @@ public class PlayerScreen extends Screen {
                 if(hover || isPlaying) Ui.panel(g,mainX, y, mainX + mainW, y + ROW_H - 2,
                         isPlaying ? CoverCache.blend(0xff11151b,COL_ACCENT,.12) : (hover ? COL_ROW_HOVER : COL_ROW));
                 if (isPlaying) {
-                    Ui.wave(g,mainX+mainW-56,y+17,COL_ACCENT);
+                    Ui.wave(g,mainX+mainW-98,y+17,COL_ACCENT);
                 }
                 Ui.drawCover(g, t.coverUrl(), mainX + 6, y + 4, 26, COL_PLACEHOLDER);
                 g.text(this.font, Ui.fit(this.font, t.title(), mainW - 110), mainX + 40, y + 6, isPlaying ? COL_ACCENT : COL_TEXT, false);
                 artistLink(g,t,mainX+40,y+18,mainW-110,mouseX,mouseY);
+                Icons.draw(g,Icon.HEART,mainX+mainW-39,y+9,16,hover&&mouseX>=mainX+mainW-40);
+                g.text(font,"+",mainX+mainW-13,y+13,COL_ACCENT,false);
                 String time = Ui.formatTime(t.durationMs());
-                g.text(this.font, time, mainX + mainW - 8 - this.font.width(time), y + 13, COL_MUTED, false);
+                g.text(this.font, time, mainX + mainW - 46 - this.font.width(time), y + 13, COL_MUTED, false);
             }
         }
 
@@ -584,7 +589,7 @@ public class PlayerScreen extends Screen {
         if (now == null) {
             now = PlayQueue.current();
         }
-        if(width>=450) Ui.drawCover(g, now == null ? null : now.coverUrl(), MARGIN + 8, playerTop + 8, 48, COL_PLACEHOLDER);
+        if(width>=450) Ui.drawCover(g, now == null ? null : now.coverUrl(), MARGIN + 12, playerTop + 5, 32, COL_PLACEHOLDER);
 
         int infoX = MARGIN + (width>=450?64:8);
         int infoW = Math.max(10, ctrlX - 4 - infoX);
@@ -755,12 +760,17 @@ public class PlayerScreen extends Screen {
         });
     }
 
+    void query(String value){
+        switchView(View.SEARCH);searchBox.setValue(value);search();
+    }
     private void search() {
         String q = searchBox == null ? "" : searchBox.getValue().trim();
         if (q.isEmpty()) {
             return;
         }
         searchDraft = q;
+        var cfg=YmusicMod.config;cfg.queries.remove(q);cfg.queries.addFirst(q);
+        while(cfg.queries.size()>20)cfg.queries.removeLast();cfg.save();
         YandexMusicApi api = apiOrNull();
         if (api == null) {
             return;

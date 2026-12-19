@@ -62,6 +62,15 @@ public final class AudioPlayer {
     private static volatile float volumeBeforeMute = 0.8f;
     private static volatile String lastError = "";
 
+    private static volatile Session tail;
+    private static volatile long fadeStart;
+    public static synchronized void transition(String url,Track t,Runnable end,long ms,boolean paused){
+        Session old=current;
+        boolean blend=YmusicMod.config.fade && old!=null&&!old.paused&&!paused&&ms==0;
+        if(blend)current=null;
+        play(url,t,end,ms,paused);
+        if(blend){fadeStart=System.nanoTime();tail=old;}
+    }
     private AudioPlayer() {}
 
     public static void play(String url, Track track, Runnable onEnd) {
@@ -80,6 +89,7 @@ public final class AudioPlayer {
     }
 
     public static synchronized void stop() {
+        if(tail!=null){tail.stop=true;tail=null;}
         Session s = current;
         current = null;
         if (s != null) {
@@ -91,6 +101,7 @@ public final class AudioPlayer {
         Session s = current;
         if (s != null) {
             s.paused = !s.paused;
+            if(tail!=null){tail.stop=true;tail=null;}
         }
     }
 
@@ -188,6 +199,8 @@ public final class AudioPlayer {
             int b = free.poll();
             short[] copy = len == data.length ? data : Arrays.copyOf(data, len);
             if(current==s) VoiceMusic.push(s,copy,channels,rate,playedFrames+queued.values().stream().mapToLong(Integer::longValue).sum(),s.baseMs);
+            if(current==s)Features.analyze(copy,channels);
+            Features.spatial(copy,channels);
             AL10.alBufferData(b, format, copy, rate);
             AL10.alSourceQueueBuffers(source, new int[] {b});
             queued.put(b, len / channels);
@@ -216,7 +229,12 @@ public final class AudioPlayer {
                 }
                 free.add(one[0]);
             }
-            float v = volume;
+            float v = volume*Features.gain;
+            if(tail!=null){
+                float f=Math.min(1,(System.nanoTime()-fadeStart)/2200000000f);
+                if(s==tail){v*=1-f;if(f>=1){s.stop=true;tail=null;}}
+                else if(s==current)v*=f;
+            }
             if (v != gain) {
                 AL10.alSourcef(source, AL10.AL_GAIN, v);
                 gain = v;
@@ -443,12 +461,13 @@ public final class AudioPlayer {
                 st.close();
             }
             synchronized (AudioPlayer.class) {
+                if(tail==s)tail=null;
                 if (current == s) {
                     current = null;
                 }
             }
         }
-        if (ended && s.onEnd != null) {
+        if (ended && current==null && !s.stop && s.onEnd != null) {
             try {
                 s.onEnd.run();
             } catch (Throwable ignored) {

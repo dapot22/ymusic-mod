@@ -13,8 +13,8 @@ public final class PlayQueue {
     private static volatile String error = "";
     private static volatile int ticket;
 
-    private static boolean wave;
-    private static int mood,round;
+    static boolean wave;
+    static int mood,round;
     static synchronized void startWave(){
         wave=true;
         mood=YmusicMod.config.mood;round=0;
@@ -38,6 +38,41 @@ public final class PlayQueue {
             }
         });
     }
+    static synchronized List<Track> list(){return tracks;}
+    static synchronized int position(){return index;}
+    static synchronized void select(int i){play(i);}
+    static synchronized void add(Track t){
+        if(t==null)return;
+        var copy=new java.util.ArrayList<>(tracks);
+        copy.add(t);tracks=List.copyOf(copy);
+    }
+    static synchronized void edit(int i,int delta){
+        if(i<0||i>=tracks.size())return;
+        var copy=new java.util.ArrayList<>(tracks);
+        if(delta==0){
+            if(i==index)return;
+            copy.remove(i);if(index>i)index--;
+        }else{
+            int j=i+delta;if(j<0||j>=copy.size())return;
+            java.util.Collections.swap(copy,i,j);
+            if(index==i)index=j;else if(index==j)index=i;
+        }
+        tracks=List.copyOf(copy);
+    }
+    static synchronized void context(int value){
+        wave=true;mood=value;round=0;requestWave("");
+    }
+    static synchronized void advance(boolean automatic){
+        var c=YmusicMod.config;
+        if(automatic&&ListenTogether.role()==ListenTogether.Role.GUEST)return;
+        if(automatic&&c.repeat==1&&index>=0){play(index);return;}
+        if(c.shuffle&&tracks.size()>1){
+            play((index+1+java.util.concurrent.ThreadLocalRandom.current().nextInt(tracks.size()-1))%tracks.size());return;
+        }
+        if(index+1<tracks.size())play(index+1);
+        else if(wave&&!loading)requestWave(current()==null?"":current().id());
+        else if(c.repeat==2&&!tracks.isEmpty())play(0);
+    }
     private PlayQueue() {}
 
     public static synchronized void start(List<Track> list, int startIndex) {
@@ -47,11 +82,11 @@ public final class PlayQueue {
     }
 
     public static synchronized void next() {
-        if(wave && index+1>=tracks.size()){
+        if(wave && !YmusicMod.config.shuffle && index+1>=tracks.size()){
             if(!loading) requestWave(current()==null?"":current().id());
             return;
         }
-        play(index + 1);
+        Features.skip();advance(false);
     }
 
     public static synchronized void prev() {
@@ -162,12 +197,12 @@ public final class PlayQueue {
                 error = "Не удалось получить ссылку: " + rootMessage(err);
                 return;
             }
-            AudioPlayer.play(url, t, PlayQueue::onEnded, startMs, paused);
+            if(myTicket==ticket)AudioPlayer.transition(url,t,PlayQueue::onEnded,startMs,paused);
         });
     }
 
-    private static void onEnded() {
-        next();
+    private static synchronized void onEnded() {
+        if(!loading)advance(true);
     }
 
     static String rootMessage(Throwable t) {
