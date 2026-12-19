@@ -20,6 +20,7 @@ public class YmusicMod implements ClientModInitializer {
     public void onInitializeClient() {
         config = YmusicConfig.load();
         AudioPlayer.setVolume(config.volume);
+        Updates.start();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));

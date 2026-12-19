@@ -1,6 +1,6 @@
 # Yandex Music for Minecraft
 
-**[Скачать YMusic 0.9.0 / Download JAR](https://github.com/dapot22/ymusic-mod/raw/refs/heads/main/downloads/ymusic-0.9.0.jar)** · Fabric 26.3 · Java 25 · [Сборка / Build](BUILD.txt)
+**[Скачать YMusic 0.10.0 / Download JAR](https://github.com/dapot22/ymusic-mod/releases/download/v0.10.0/ymusic-0.10.0.jar)** · Fabric 26.3 · Java 25 · [Сборка / Build](BUILD.txt)
 
 [English](#english) | [Русский](#русский)
 
@@ -14,7 +14,11 @@ A client-side mod for **Minecraft Java 26.3 (Fabric)** that adds a Yandex Music 
 
 ### Features
 
-**New in 0.9.0** — Click an artist's name below a track or in the bottom player to browse tracks and albums. On collaborations, each artist has a separate link. Select an album to see its tracks, or load more results at the end of the list.
+**0.10.0** adds six moods in My Wave using themed Yandex playlists. Choose a mood with the arrows and start the mix. Select My Wave to restore personalized recommendations.
+
+Replace the old JAR manually once. Starting with 0.10.0, standard installations in `mods` check GitHub Releases on startup and every six hours. The mod checks the asset SHA-256 and Fabric dependencies, backs up the old JAR in `config/ymusic-updates` and replaces it after exit. The filename stays the same. Disable automatic updates under My Wave → Sound. For rollback, close the game, replace the installed file with the backup and remove the .bak suffix.
+
+**0.9.0** — Click an artist's name below a track or in the bottom player to browse tracks and albums. On collaborations, each artist has a separate link. Select an album to see its tracks, or load more results at the end of the list.
 
 - Search, My Wave, likes, playlists and 100 recently played tracks.
 - Three-band EQ, cover colors, playback controls and an in-game HUD.
@@ -68,7 +72,11 @@ The finished mod appears in `build/libs/`. The file with `sources` in its name i
 
 ### Возможности
 
-**Новое в 0.9.0** — нажми на имя исполнителя под треком или в нижней панели плеера. В карточке можно переключаться между треками и альбомами, открыть альбом и загрузить следующую страницу. У совместных песен каждое имя открывает отдельную карточку.
+**Версия 0.10.0** добавляет шесть настроений. Открой «Мою волну», выбери настроение стрелками и нажми «Включить подборку». Мод подбирает тематические плейлисты Яндекса. Чтобы вернуться к персональным рекомендациям, выбери «Моя волна».
+
+Замени старый JAR вручную один раз. С версии 0.10.0 при обычной установке в `mods` мод проверяет GitHub Releases при запуске и каждые шесть часов. Он сверяет SHA-256 и зависимости Fabric, сохраняет резервную копию в `config/ymusic-updates` и заменяет JAR после выхода из игры. Имя файла остаётся прежним. Выключить автообновление можно в «Моя волна» → «Звук». Для отката закрой игру, замени установленный JAR резервной копией и убери расширение .bak.
+
+**Версия 0.9.0** — нажми на имя исполнителя под треком или в нижней панели плеера. В карточке можно переключаться между треками и альбомами, открыть альбом и загрузить следующую страницу. У совместных песен каждое имя открывает отдельную карточку.
 
 - Поиск, «Моя волна», лайки, плейлисты и история последних 100 прослушиваний.
 - Трёхполосный эквалайзер, цвета обложки и управление музыкой в игре.

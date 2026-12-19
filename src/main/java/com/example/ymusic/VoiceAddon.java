@@ -5,7 +5,7 @@ import su.plo.voice.api.client.PlasmoVoiceClient;
 import su.plo.voice.api.client.event.audio.capture.AudioCaptureEvent;
 import su.plo.voice.api.event.EventSubscribe;
 
-@Addon(id="ymusic",name="YMusic",scope=AddonLoaderScope.CLIENT,version="0.9.0",authors={"YMusic"})
+@Addon(id="ymusic",name="YMusic",scope=AddonLoaderScope.CLIENT,version="0.10.0",authors={"YMusic"})
 public final class VoiceAddon implements AddonInitializer {
     static void load(){PlasmoVoiceClient.getAddonsLoader().load(new VoiceAddon());}
     public void onAddonInitialize(){VoiceMusic.ready=true;}

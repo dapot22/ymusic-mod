@@ -14,17 +14,19 @@ public final class PlayQueue {
     private static volatile int ticket;
 
     private static boolean wave;
+    private static int mood,round;
     static synchronized void startWave(){
         wave=true;
+        mood=YmusicMod.config.mood;round=0;
         requestWave("");
     }
     private static void requestWave(String previous){
-        int seq=++ticket;
+        int seq=++ticket,choice=mood,batch=round++;
         loading=true;
         error="";
         String key=YmusicMod.config.token.trim();
         CompletableFuture.supplyAsync(()->{
-            try{return new YandexMusicApi(key).wave(previous);}
+            try{var api=new YandexMusicApi(key);return choice==0?api.wave(previous):api.moodTracks(choice,batch,previous);}
             catch(Exception e){throw new RuntimeException(e);}
         }).whenComplete((list,ex)->{
             synchronized(PlayQueue.class){

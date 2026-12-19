@@ -47,14 +47,19 @@ final class Studio extends Screen {
         int y=top+62;
         var c=YmusicMod.config;
         if(page==0){
-            button(x,y,w,"Включить мою волну",true,()->{
+            int count=YandexMusicApi.MOODS.length;
+            c.mood=Math.floorMod(c.mood,count);
+            button(x,y,28,"<",false,()->mood(-1));
+            button(x+32,y,w-64,"Настроение • "+YandexMusicApi.MOODS[c.mood],false,()->mood(1));
+            button(x+w-28,y,28,">",false,()->mood(1));
+            button(x,y+24,w,c.mood==0?"Включить мою волну":"Включить подборку",true,()->{
                 if(c.token==null||c.token.isBlank()){note="Сначала добавь токен в настройках";return;}
                 PlayQueue.startWave();onClose();
             });
-            button(x,y+30,w/2-2,"Пауза / Продолжить",false,AudioPlayer::togglePause);
-            button(x+w/2+2,y+30,w/2-2,"Следующий",false,PlayQueue::next);
-            button(x,y+60,w,"Поставить / снять лайк",false,this::like);
-            button(x,y+88,w,VoiceMusic.enabled?"Plasmo Voice • Остановить передачу":"Plasmo Voice • Передавать музыку",VoiceMusic.enabled,()->{
+            button(x,y+48,w/2-2,"Пауза / Продолжить",false,AudioPlayer::togglePause);
+            button(x+w/2+2,y+48,w/2-2,"Следующий",false,PlayQueue::next);
+            button(x,y+72,w,"Поставить / снять лайк",false,this::like);
+            button(x,y+96,w,VoiceMusic.enabled?"Plasmo Voice • Остановить передачу":"Plasmo Voice • Передавать музыку",VoiceMusic.enabled,()->{
                 if(!VoiceMusic.ready){note="Plasmo Voice не подключён";return;}
                 if(Minecraft.getInstance().player==null){note="Сначала зайди в мир";return;}
                 VoiceMusic.enabled=!VoiceMusic.enabled;
@@ -69,6 +74,9 @@ final class Studio extends Screen {
                 button(x+w-34,y+i*24,34,"+",false,()->change(k,v+1));
                 button(x+38,y+i*24,w-76,new String[]{"Бас","Середина","Высокие"}[i]+"   "+(v>0?"+":"")+v+" дБ",v!=0,()->change(k,0));
             }
+            button(x,y+102,w,c.autoUpdate?"Автообновление GitHub • Вкл":"Автообновление GitHub • Выкл",c.autoUpdate,()->{
+                c.autoUpdate=!c.autoUpdate;c.save();if(c.autoUpdate)Updates.check();rebuildWidgets();
+            });
             button(x,y+76,w/2-2,"Цвет обложки",c.dynamic,()->{c.dynamic=!c.dynamic;c.save();rebuildWidgets();});
             button(x+w/2+2,y+76,w/2-2,"Анимации",c.animations,()->{c.animations=!c.animations;c.save();rebuildWidgets();});
         }else{
@@ -90,6 +98,11 @@ final class Studio extends Screen {
                 if(manual)button(x+w-76,top+39,74,"К строке",false,()->{manual=false;rebuildWidgets();});
             }
         }
+    }
+    void mood(int direction){
+        var c=YmusicMod.config;
+        c.mood=Math.floorMod(c.mood+direction,YandexMusicApi.MOODS.length);
+        c.save();rebuildWidgets();
     }
     void change(int band,int value){
         var c=YmusicMod.config;
@@ -168,7 +181,7 @@ final class Studio extends Screen {
         Track t=AudioPlayer.nowTrack();
         String title=page==2?"Эквалайзер   /   Нажми на полосу для сброса":page==3?"История   /   "+recent.size()+" из 100":t==null?"Ничего не играет":t.title()+"   /   "+t.artists();
         g.text(font,Ui.fit(font,title,w-38),x+(page==0?38:0),top+34,color,false);
-        g.text(font,Ui.fit(font,note,w-38),x+(page==0?38:0),top+47,0xffadb6c3,false);
+        g.text(font,Ui.fit(font,page==2?(YmusicMod.config.autoUpdate?Updates.status:"Автообновление выключено"):note,w-38),x+(page==0?38:0),top+47,0xffadb6c3,false);
         if(page==1){
             int active=-1;
             long time=AudioPlayer.elapsedMs();

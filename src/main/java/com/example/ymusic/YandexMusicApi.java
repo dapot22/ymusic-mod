@@ -273,6 +273,32 @@ public final class YandexMusicApi {
 
     // ---------------------------------------------------- разбор ответов
 
+    static final String[] MOODS={"Моя волна","Весёлое","Грустное","Спокойное","Энергичное","Романтика","Фокус"};
+    private static final String[] QUERIES={"","Весёлые песни","Грустные песни","Спокойная музыка","Энергичная музыка","Романтические песни","Музыка для концентрации"};
+    List<Track> moodTracks(int choice,int batch,String previous)throws Exception{
+        String query=URLEncoder.encode(QUERIES[choice],StandardCharsets.UTF_8);
+        var result=JsonParser.parseString(get(BASE+"/search?type=playlist&page=0&text="+query))
+            .getAsJsonObject().getAsJsonObject("result");
+        var section=result.getAsJsonObject("playlists");
+        if(section==null||!section.has("results"))throw new IOException("Нет подборок для этого настроения");
+        var items=section.getAsJsonArray("results");
+        int count=Math.min(8,items.size());
+        for(int k=0;k<Math.min(3,count);k++){
+            var p=items.get((batch+k)%count).getAsJsonObject();
+            if(!p.has("kind")||!p.has("owner")||!p.get("owner").isJsonObject())continue;
+            var owner=p.getAsJsonObject("owner");
+            if(!owner.has("uid"))continue;
+            var info=new PlaylistInfo(owner.get("uid").getAsLong(),p.get("kind").getAsLong(),str(p,"title",""),0,null);
+            try{
+                var songs=new ArrayList<>(playlistTracks(info));
+                songs.removeIf(t->t.id().equals(previous));
+                java.util.Collections.shuffle(songs);
+                if(!songs.isEmpty())return songs.subList(0,Math.min(30,songs.size()));
+            }catch(IOException ignored){}
+        }
+        throw new IOException("Нет доступных песен в подборках");
+    }
+
     List<Track> wave(String previous) throws Exception {
         var result=JsonParser.parseString(get(BASE+"/rotor/station/user:onyourwave/tracks?settings2=true"+
             (previous.isEmpty()?"":"&queue="+URLEncoder.encode(previous,StandardCharsets.UTF_8)))).getAsJsonObject().getAsJsonObject("result");

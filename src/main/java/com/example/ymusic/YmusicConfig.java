@@ -17,6 +17,8 @@ public class YmusicConfig {
     public volatile int bass, middle, treble;
     public boolean karaoke=false, followLyrics=false;
     public boolean dynamic = true, animations = true;
+    public int mood=0;
+    public volatile boolean autoUpdate=true;
     public float volume = 0.8f;
 
     /** Показывать карточку «сейчас играет» на экране. */
